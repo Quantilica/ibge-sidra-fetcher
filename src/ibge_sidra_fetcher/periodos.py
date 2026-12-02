@@ -33,8 +33,12 @@ def _last_day_of_month(year: int, month: int) -> int:
     return calendar.monthrange(year, month)[1]
 
 
-def _add_months(date: dt.datetime, months: int) -> dt.datetime:
-    """Add months to a datetime, handling year/month overflow."""
+def _add_months(date: dt.date, months: int) -> dt.date:
+    """Add months to a date (ou datetime), tratando o estouro de ano/mês.
+
+    Aceita ``datetime`` também (subclasse de ``date``); ``replace`` devolve o
+    mesmo tipo.
+    """
     month = date.month + months
     year = date.year
     while month > 12:

@@ -150,15 +150,10 @@ def _split_classificacoes(
         yield ctx
         return
 
-    candidatos = [
-        (
-            cid,
-            ctx.classificacoes.get(cid)
-            if ctx.classificacoes.get(cid) is not None
-            else pool_categorias,
-        )
-        for cid, pool_categorias in pools.classificacoes.items()
-    ]
+    candidatos: list[tuple[str, list[str]]] = []
+    for cid, pool_categorias in pools.classificacoes.items():
+        escolhidas = ctx.classificacoes.get(cid)
+        candidatos.append((cid, pool_categorias if escolhidas is None else escolhidas))
     if not candidatos:
         # Não há mais nenhuma dimensão para dividir; o chunk é atômico.
         yield ctx

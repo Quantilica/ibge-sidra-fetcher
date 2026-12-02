@@ -346,7 +346,7 @@ def cmd_download(
 
 
 def _run_sync(
-    agregado_id: int,
+    agregado_id: int | None,
     output: Path,
     niveis: str | None,
     variaveis: str | None,

@@ -27,3 +27,4 @@ jobs:
     uses: Quantilica/.github/.github/workflows/python-tests.yml@abedfb203a67d1cd04d82e78224b745a11b80db9 # python-tests.yml do Quantilica/.github
     with:
       python-versions: '["3.12","3.13"]'
+      pyright: blocking

@@ -300,7 +300,12 @@ class DataRepository(BaseDataRepository):
         size_bytes: int | None = None,
         metadata: Mapping[str, Any] | None = None,
     ) -> Path:
-        """Gera e grava o manifesto sidecar para um arquivo do repositório."""
+        """Gera e grava o manifesto sidecar para um arquivo do repositório.
+
+        ``metadata`` aceita qualquer ``Mapping``; a API do manifesto recebe
+        ``dict`` e a cópia sai daqui.
+        """
+        meta = dict(metadata) if metadata is not None else None
         if content is not None:
             manifest = DownloadManifest.from_content(
                 source_id=self.source_id,
@@ -309,7 +314,7 @@ class DataRepository(BaseDataRepository):
                 content=content,
                 path=str(path.absolute()),
                 producer=PRODUCER,
-                metadata=metadata,
+                metadata=meta,
             )
         elif sha256 is not None and size_bytes is not None:
             manifest = DownloadManifest.from_digest(
@@ -320,7 +325,7 @@ class DataRepository(BaseDataRepository):
                 size_bytes=size_bytes,
                 path=str(path.absolute()),
                 producer=PRODUCER,
-                metadata=metadata,
+                metadata=meta,
             )
         else:
             raise ValueError("Informe 'content' ou ('sha256' e 'size_bytes')")
