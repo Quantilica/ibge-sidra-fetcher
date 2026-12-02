@@ -3,7 +3,7 @@
 
 """Layout do bruto do ``ibge-sidra``: um arquivo por consulta ao ``/values``.
 
-Layout (ADR 2026-11-19, D2-D6)::
+Layout::
 
     <raiz>/t-<id>/t-<id>_p-<periodo>_f-<formato>_n<nivel>-<locs>_v-<vars>[_c<id>-<cats>...]@AAAAMMDD.json
     <raiz>/t-<id>/metadados@AAAAMMDD.json

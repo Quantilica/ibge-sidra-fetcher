@@ -395,7 +395,7 @@ def plan_agregado_download(
                 for cid, cats in classificacoes_pool.items()
             },
         )
-        # Um pedaço cobre sempre um período só (ADR 2026-11-19, D3): o nome do
+        # Um pedaço cobre sempre um período só: o nome do
         # arquivo carrega a data de modificação desse período, e um período
         # novo ou revisado gera só os arquivos dele. Por isso a divisão por
         # período é incondicional, mesmo quando a tabela inteira cabe no limite.
@@ -503,7 +503,7 @@ def salvar_indice_pesquisas(
     """Grava ``<output_dir>/indice_pesquisas@AAAAMMDD.json`` se o sha256 mudou.
 
     Baixa o índice de pesquisas e agregados (``/api/v3/agregados``) e compara
-    com a versão mais recente em disco (ADR 2026-11-19, D5).
+    com a versão mais recente em disco.
 
     Returns:
         Caminho gravado, ou ``None`` quando o conteúdo é igual ao da última

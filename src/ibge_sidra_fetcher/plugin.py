@@ -90,9 +90,9 @@ fetcher_app = SidraFetcherApp(
     list_datasets=sidra_list_datasets,
     path_builder=sidra_path_builder,
     default_output=_DEFAULT_OUTPUT,
-    # ADR 2026-11-19 (D1): os dados em disco acompanham o id canônico.
+    # Os dados em disco acompanham o id canônico da fonte (``ibge-sidra``).
     source_id="ibge-sidra",
-    # API JSON sem HEAD/ETag confiável: sem sondagem remota (F3).
+    # API JSON sem HEAD/ETag confiável: sem sondagem remota.
     freshness_policy=FreshnessPolicy.REMOTE_ONLY,
 )
 
