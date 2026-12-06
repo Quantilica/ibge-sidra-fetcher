@@ -7,6 +7,8 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.15.0] - 2026-12-06
+
 ### Adicionado
 
 - **Metadados da origem no sidecar.** O sidecar dos arquivos de dados passa a trazer `source_meta` com `last_modified` igual à data de modificação que a API de agregados informa para o período (`modificacao`, precisão de dia) e `modified_source="api"`, mais a URL pedida. Sem essa data, nos metadados, no índice de pesquisas e em `save_agregado`, a procedência é `"coleta"`, sem data. O nome e o conteúdo dos arquivos, e o `sha256`, não mudam. `DataRepository.write_manifest_for` aceita `modificacao`; novo `storage.source_meta_da_consulta`.
