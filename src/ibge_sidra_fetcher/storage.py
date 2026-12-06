@@ -18,6 +18,7 @@ resposta crua do servidor, e a existência dele é o critério de frescor.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import hashlib
 import os
@@ -28,7 +29,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from quantilica.core.manifests import DownloadManifest, write_manifest_sidecar
+from quantilica.core.dates import isoformat_utc
+from quantilica.core.manifests import (
+    DownloadManifest,
+    ModifiedSource,
+    SourceMetadata,
+    write_manifest_sidecar,
+)
 from quantilica.core.storage import BaseDataRepository
 
 from .sidra import Formato, Parametro
@@ -41,6 +48,32 @@ SEM_MODIFICACAO = dt.date(1, 1, 1)
 _RE_DATA = re.compile(r"^(?P<stem>.+)@(?P<data>\d{8})\.json$")
 _RE_CHAVE = re.compile(r"^(t|p|f|v|n\d+|c\d+)$")
 _RE_HASH = re.compile(r"^h[0-9a-f]{8}$")
+
+
+def source_meta_da_consulta(
+    url: str, modificacao: dt.date | None = None
+) -> SourceMetadata:
+    """Metadados da origem de um arquivo do SIDRA.
+
+    A API de agregados informa a data de modificação de cada período
+    (``modificacao``): vira ``last_modified`` (precisão de dia, 00:00 UTC) com
+    ``modified_source="api"``. Sem ela (``None`` ou ``SEM_MODIFICACAO``, e os
+    metadados e o índice, que só têm a data da coleta) a procedência é
+    ``"coleta"``, sem data. A API não manda ``Last-Modified``, e a resposta
+    dos dados não passa o cabeçalho ``Date`` para cá.
+    """
+    if isinstance(modificacao, dt.date) and modificacao != SEM_MODIFICACAO:
+        quando = dt.datetime(
+            modificacao.year, modificacao.month, modificacao.day, tzinfo=dt.UTC
+        )
+        return SourceMetadata(
+            last_modified=isoformat_utc(quando),
+            modified_source=ModifiedSource.API.value,
+            requested_url=url,
+        )
+    return SourceMetadata(
+        modified_source=ModifiedSource.COLETA.value, requested_url=url
+    )
 
 
 def stamp_data(data: dt.date | None) -> str:
@@ -299,11 +332,14 @@ class DataRepository(BaseDataRepository):
         sha256: str | None = None,
         size_bytes: int | None = None,
         metadata: Mapping[str, Any] | None = None,
+        modificacao: dt.date | None = None,
     ) -> Path:
         """Gera e grava o manifesto sidecar para um arquivo do repositório.
 
         ``metadata`` aceita qualquer ``Mapping``; a API do manifesto recebe
-        ``dict`` e a cópia sai daqui.
+        ``dict`` e a cópia sai daqui. ``modificacao`` é a data que a API
+        informa para o conteúdo (ver :func:`source_meta_da_consulta`); sem ela
+        o ``source_meta`` registra a procedência ``"coleta"``.
         """
         meta = dict(metadata) if metadata is not None else None
         if content is not None:
@@ -329,6 +365,9 @@ class DataRepository(BaseDataRepository):
             )
         else:
             raise ValueError("Informe 'content' ou ('sha256' e 'size_bytes')")
+        manifest = dataclasses.replace(
+            manifest, source_meta=source_meta_da_consulta(url, modificacao)
+        )
         return write_manifest_sidecar(path, manifest)
 
     def write_dados(
@@ -381,6 +420,7 @@ class DataRepository(BaseDataRepository):
             url=url,
             content=content,
             metadata=metadata,
+            modificacao=modificacao,
         )
 
     def _write_versionado(

@@ -29,13 +29,19 @@ Typical usage:
     >>> flattened = list(flatten_aggregate_metadata(raw_metadata_dict))
 """
 
+import dataclasses
 import datetime as dt
 import json
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
-from quantilica.core.manifests import DownloadManifest, write_manifest_sidecar
+from quantilica.core.manifests import (
+    DownloadManifest,
+    ModifiedSource,
+    SourceMetadata,
+    write_manifest_sidecar,
+)
 from quantilica.core.storage import LocalStorage
 
 from .agregados import (
@@ -594,6 +600,12 @@ def save_agregado(agregado: Agregado, path: str | Path) -> None:
             "nome": agregado.nome,
             "pesquisa": agregado.pesquisa.nome,
         },
+    )
+    manifest = dataclasses.replace(
+        manifest,
+        source_meta=SourceMetadata(
+            modified_source=ModifiedSource.COLETA.value, requested_url=manifest.url
+        ),
     )
     write_manifest_sidecar(path, manifest)
 
