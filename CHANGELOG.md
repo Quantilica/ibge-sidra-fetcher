@@ -42,15 +42,13 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - `SidraClient.download_dados_agregado` e `download_agregado_dados` devolvem `DownloadResult` (`baixados`, `existentes`, `metadados`) em vez de `list[Path]`.
 - `check`: o frescor é a existência do arquivo com a data de modificação da API, sem mtime. Uma revisão do IBGE gera arquivo novo e o antigo não é apagado.
 - `DataRepository`: `path_dados(parametro, modificacao)` devolve o caminho por consulta; saem `path_agregado`, o `path_indice` antigo e o `path_for_entry` de "layout fixo".
+- CI e infraestrutura alinhados ao template (fetcher-template v0.2.1).
 
 ### Adicionado
 - `t-<id>/metadados@AAAAMMDD.json` (data da coleta) e `indice_pesquisas@AAAAMMDD.json`, só regravados quando o sha256 muda (`DataRepository.write_metadados`/`write_indice`).
 - `SidraClient.get_bytes`; `storage.parse_nome_arquivo` (nome do arquivo para parâmetros, aceita também os nomes do layout por consulta anterior a 2025, com data `@AAAA-MM-DD`) e `reader.iter_dados_tabela`/`listar_arquivos_tabela` (a mesclagem passa a ser etapa de leitura).
 - `sync --dry-run` lista os nomes de arquivo que serão gerados.
 - Testes: identidade do registro conferida.
-
-### Alterado (infra)
-- CI e infraestrutura alinhados ao template (fetcher-template v0.2.1).
 
 ### Corrigido
 - CI: o `uv sync` do workflow de testes deixa de passar `--index` e `--index-strategy` do índice Quantilica. O pacote não depende de nada que só exista no índice, e o GitHub Pages responde com 503 intermitente quando o caminho não existe, o que derrubava o job.
