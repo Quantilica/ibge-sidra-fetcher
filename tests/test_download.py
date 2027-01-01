@@ -494,6 +494,34 @@ class TestClientDownload(unittest.TestCase):
         agregado.periodos[1].modificacao = dt.date(2024, 4, 6)
         return agregado
 
+    def test_erro_num_pedaco_espera_os_outros_terminarem(self):
+        erro = {"status": 500, "message": "Erro interno"}
+        ok = [{"NC": "cab"}, {"NC": "1", "V": "10"}]
+        client = self._make_client_with_responses([erro, ok])
+        original = client.get_bytes
+        pedidos = []
+
+        def get_bytes(url):
+            if pedidos:  # o segundo pedaço ainda roda quando o erro aparece
+                time.sleep(0.1)
+            pedidos.append(url)
+            return original(url)
+
+        client.get_bytes = get_bytes
+        agregado = self._agregado_com_datas()
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with self.assertRaises(FetchError):
+                client.download_dados_agregado(
+                    agregado.id, tmp_dir, agregado=agregado, limit=1, max_workers=1
+                )
+            self.assertEqual(len(pedidos), 2)
+            dados = [
+                p.name
+                for p in Path(tmp_dir).rglob("t-*.json")
+                if not p.name.endswith(".manifest.json")
+            ]
+            self.assertEqual(len(dados), 1)
+
     def test_download_grava_um_arquivo_por_consulta_com_resposta_crua(self):
         payload_p0 = [{"NC": "cab"}, {"NC": "1", "V": "10"}]
         payload_p1 = [{"NC": "cab"}, {"NC": "1", "V": "20"}]
