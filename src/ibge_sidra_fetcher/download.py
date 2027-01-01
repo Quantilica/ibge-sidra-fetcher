@@ -51,12 +51,21 @@ if TYPE_CHECKING:
 
 @contextlib.contextmanager
 def graceful_executor(max_workers: int) -> Generator[ThreadPoolExecutor, None, None]:
-    """ThreadPoolExecutor que cancela os futures pendentes no Ctrl-C."""
+    """ThreadPoolExecutor que não deixa trabalho solto em segundo plano.
+
+    Ctrl-C e ``SystemExit`` cancelam o que está pendente. Um erro dentro do bloco
+    só segue adiante depois que o pendente termina: cancelar faria um pedaço com
+    erro persistente impedir para sempre a coleta dos seguintes.
+    """
     executor = ThreadPoolExecutor(max_workers=max_workers)
     try:
-        yield executor
+        try:
+            yield executor
+        except Exception:
+            executor.shutdown(wait=True)
+            raise
         executor.shutdown(wait=True)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, SystemExit):
         executor.shutdown(wait=False, cancel_futures=True)
         raise
 

@@ -7,6 +7,10 @@ e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Corrigido
+
+- `download_agregado_dados`: quando um pedaço falhava, o erro saía na hora e os demais pedidos seguiam em segundo plano, somando-se aos do agregado seguinte. Agora o erro só sai depois que eles terminam, e os arquivos deles ficam gravados. O `SystemExit` passa a cancelar os pendentes, como o Ctrl-C.
+
 ## [0.15.0] - 2026-12-06
 
 ### Adicionado
